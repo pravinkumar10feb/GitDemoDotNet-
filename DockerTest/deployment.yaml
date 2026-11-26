@@ -1,0 +1,52 @@
+﻿
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: dockertest-deployment
+  labels:
+    app: dockertest
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: dockertest
+
+  template:
+    metadata:
+      labels:
+        app: dockertest
+
+    spec:
+      containers:
+        - name: dockertest-container
+
+          image: your-dockerhub-username/dockertest:v1
+
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8080
+              name: http
+
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
